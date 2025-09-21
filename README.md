@@ -1,75 +1,118 @@
-# OpenFrame Overview
 
-The OpenFrame Project provides an empty harness chip that differs significantly from the Caravel and Caravan designs. Unlike Caravel and Caravan, which include integrated SoCs and additional features, OpenFrame offers only the essential padframe, providing users with a clean slate for their custom designs.
+# Microwatt-Integrated Programmable Digital Timer/PWM Controller
 
-<img width="256" alt="Screenshot 2024-06-24 at 12 53 39 PM" src="https://github.com/efabless/openframe_timer_example/assets/67271180/ff58b58b-b9c8-4d5e-b9bc-bf344355fa80">
+## Project Proposal — ChipFoundry Microwatt Design Challenge
 
-## Key Characteristics of OpenFrame
+---
 
-1. **Minimalist Design:** 
-   - No integrated SoC or additional circuitry.
-   - Only includes the padframe, a power-on-reset circuit, and a digital ROM containing the 32-bit project ID.
+## 1. Overview
 
-2. **Padframe Compatibility:**
-   - The padframe design and pin placements match those of the Caravel and Caravan chips, ensuring compatibility and ease of transition between designs.
-   - Pin types are identical, with power and ground pins positioned similarly and the same power domains available.
+This project implements a **programmable digital timer and PWM (Pulse Width Modulation) controller** as a peripheral for the [Microwatt](https://github.com/antonblanchard/microwatt) open-source POWER CPU core. It enables precise generation of timing events and PWM waveforms in digital embedded and control systems.  
+The design meets all challenge requirements for reproducibility, open-source licensing, and technical documentation, and is intended for integration with the ChipFoundry OpenFrame SoC platform.
 
-3. **Flexibility:**
-   - Provides full access to all GPIO controls.
-   - Maximizes the user project area, allowing for greater customization and integration of alternative SoCs or user-specific projects at the same hierarchy level.
+---
 
-4. **Simplified I/O:**
-   - Pins that previously connected to CPU functions (e.g., flash controller interface, SPI interface, UART) are now repurposed as general-purpose I/O, offering flexibility for various applications.
+## 2. Motivation
 
-The OpenFrame harness is ideal for those looking to implement custom SoCs or integrate user projects without the constraints of an existing SoC.
+**Timers and PWM peripherals are essential in digital systems**: controlling LEDs, motors, actuators, generating base clocks, and handling real-time events. By providing a reusable, open-source digital timer/PWM controller fully integrated with Microwatt, this project enables new practical applications and inspires further developments in the OpenPOWER community.
 
-## Features
+---
 
-1. 44 configurable GPIOs.
-2. User area of approximately 15mm².
-3. Supports digital, analog, or mixed-signal designs.
+## 3. Project Objectives & Features
 
-# openframe_timer_example
+- **Configurable digital timer:** Adjustable period/width, enable/disable, optional prescaler.
+- **Multi-channel PWM generator:** Multiple, independent or synchronized PWM outputs with programmable duty cycles.
+- **Memory-mapped register file:** For configuration, accessible by software running on Microwatt.
+- **Wishbone or AXI-compatible slave interface:** Easy digital integration with Microwatt and OpenFrame SoC.
+- **Interrupt support:** Timer expiry and/or PWM cycle completion can generate IRQs.
+- **Fully parameterized RTL in Verilog or VHDL** (open-source license).
+- **Comprehensive testbenches:** For all features, including edge cases and integration.
+- **Demonstration firmware:** Example C code to configure, start, and monitor the peripheral.
+- **All design, simulation, and implementation flows and scripts public.**
+- **Complete documentation, including AI prompt logs if used.**
 
-This example implements a simple timer and connects it to the GPIOs.
+---
 
-## Installation and Setup
+## 4. Technical Approach
 
-First, clone the repository:
+- The timer/PWM block will be coded in Verilog or VHDL, synthesized for Sky130 process (OpenLane), and simulated using Quartus Prime/Xilinx Vivado.
+- The design will interface to the Microwatt CPU using Wishbone (or AXI, as needed).
+- Firmware (C code) will demonstrate runtime configuration from the Microwatt processor (set timer, change duty cycle, read status).
+- All prompts/logs from AI-powered code assistance (if used) will be included in the docs directory as per challenge guidelines.
+- RTL, testbenches, results, and documentation will be fully open-sourced (MIT License).
 
-```bash
-git clone https://github.com/efabless/openframe_timer_example.git
-cd openframe_timer_example
+---
+
+## 5. Implementation Plan & Timeline
+
+| Week | Tasks                                                      |
+|------|------------------------------------------------------------|
+|  1   | Define architecture, interfaces, write register map        |
+|  2   | Develop RTL for timer, PWM blocks, register file           |
+|  3   | Integrate bus (Wishbone/AXI), simulate, implement testbench|
+|  4   | Synthesis (OpenLane/Sky130), verify constraints, clean docs|
+|  5   | Write C firmware demo, README, finalize deliverables       |
+
+---
+
+## 6. Verification & Reproducibility
+
+- **Testbenches:**  
+  - Functional simulation for timer, PWM all features  
+  - Corner and edge-case checks  
+  - System-level simulation with Microwatt processor and software driver  
+  - Scripts for Quartus/Xilinx Vivado/GHDL/Verilator and waveform dump
+
+- **Implementation:**  
+  - Synthesis using Yosys/OpenLane for Sky130  
+  - All scripts, constraints, and logs included in repo
+
+- **Documentation:**  
+  - All AI code prompts and tool logs (if used) provided in `/docs/ai_logs/`
+  - Step-by-step instructions for simulation, synthesis, and integration
+
+
+---
+
+## 7. Directory Structure
+
+```
+/rtl              # Verilog/VHDL source code
+/tb               # Testbenches
+/fw               # Example C firmware and test code
+/scripts          # Simulation/synthesis/implementation scripts
+/docs             # Diagrams, documentation, AI prompts/logs
+/waveforms        # Sample output simulation results
 ```
 
-Then, download all dependencies:
+---
 
-```bash
-make setup
+## 8. Deliverables
+
+- Full project source (RTL, C, scripts), licensed under MIT/Apache 2.0
+- Digital testbench suite with documentation
+- All design and simulation scripts (reproducibility focus)
+- AI design prompts/logs if used
+- Step-by-step "how to reproduce" guide (README)
+- Short demonstration video and relevant screenshots
+
+
+
+---
+
+## 9. Contact
+
+**Name:** [Pothula Jayachandra Reddy]  
+**Email:** [pothula.jayachandra2025@vitstudent.ac.in]  
+
+---
+
+## 10. Acknowledgments
+
+- [Microwatt CPU Core](https://github.com/antonblanchard/microwatt)
+- [OpenPOWER Foundation](https://openpower.foundation/)
+- [ChipFoundry](https://chipfoundry.io/) and OpenFrame SoC
+- [OpenLane Project](https://github.com/The-OpenROAD-Project/OpenLane)
+
+---
 ```
-
-## Hardening the Design
-
-In this example, we will harden the timer. You will need to harden your own design similarly.
-
-```bash
-make user_proj_timer
-```
-
-Once you have hardened your design, integrate it into the OpenFrame wrapper:
-
-```bash
-make openframe_project_wrapper
-```
-
-## Important Notes
-
-1. **Connecting to Power:**
-   - Ensure your design is connected to power using the power pins on the wrapper.
-   - Use the `vccd1_connection` and `vssd1_connection` macros, which contain the necessary vias and nets for power connections.
-
-2. **Flattening the Design:**
-   - If you plan to flatten your design within the `openframe_project_wrapper`, do not buffer the analog pins using standard cells.
-
-3. **Running Custom Steps:**
-   - Execute the custom step in OpenLane that copies the power pins from the template DEF. If this step is skipped, the precheck will fail, and your design will not be powered.
